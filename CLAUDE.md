@@ -6,7 +6,7 @@
      rules/model-roster.md loads in every session through ~/.claude/rules,
      and this file holds only this repo's overrides. Run the sync-corefiles
      skill to re-apply the shared sections.
-     Synced from fleet corefiles @ 4d64341, 2026-11-24 -->
+     Synced from fleet corefiles @ 8fc2231, 2026-12-01 -->
 
 @AGENTS.md
 
@@ -25,36 +25,24 @@ None.
 
 ## Session token hygiene
 
-Long main-session context is the Fable cost driver, not delegated agents.
-Per-task cost ≈ context size × wakeup count, because every background-task
-notification re-reads the whole conversation. This section is spend
-policy (config); the measurement behind it is fleet `docs/decisions.md`
-row 9.
+Per-task cost ≈ context size × wakeup count, whichever model leads,
+because every background-task notification re-reads the whole
+conversation. This section is spend policy (config); the measurement
+behind it is fleet `docs/decisions.md` row 9.
 
-- During big multi-stage rounds, the main session stops authoring code:
-  chunks beyond small surgical edits go to a delegate against a written
-  spec (the builder lanes in the default roster; a fresh-context fable
-  subagent when the chunk is taste work or a long open-ended run). The
-  main session does
-  specs, targeted diff review, merges. Ordinary small tasks: author freely.
-- Codebase recon goes to composer-2.5 or an Explore subagent (Claude
-  Code's read-only search agent type); a wide read across many files,
-  docs, or projects that returns facts, not verdicts, fans out to
-  haiku-5.5 subagents (the haiku-5.5 roster notes); when finding the
-  answer takes judgment, a sonnet-5.5 subagent (the sonnet-5.5 roster
-  notes); when the job is finding what's wrong (a bug's root cause, an
-  audit), gpt-6.2 Sol through `codex exec` (the gpt-6.2 Sol roster
-  notes). Don't pull 2,000-line files into the main context when a
-  delegate can return the 20 lines that matter.
+- During big multi-stage rounds, the main session writes specs, reviews
+  targeted diffs, and merges; builds beyond small surgical edits go to
+  delegates picked from the default roster. Ordinary small tasks: author
+  freely.
+- In any session, a read that would pull 2,000-line files into the main
+  context goes to a delegate that returns the 20 lines that matter.
 - Batch verification into ONE delegated round with the complete
   checklist; every extra round-trip is a full-context wakeup.
-- In a multi-turn main session that passes about 250k tokens, name a good
-  compact point once; subagents and delegates never comment on context
-  hygiene. Follow-up work discovered mid-task goes to the backlog, not the
-  current session: file a GitHub issue (or a backlog line for an idea)
-  with enough context to start cold, so the owner can run it in another
-  worktree in parallel. Never "compact, then I'll start on B" (fleet
-  `docs/decisions.md` row 8).
+- File follow-up work found mid-task as a `state/open` GitHub issue with
+  enough context to start cold (`state/blocked` with `Blocked by: #N`
+  when it waits on the current task), and stay on the current task; an
+  idea goes to the repo's backlog. Subagents and delegates never comment
+  on context hygiene (fleet `docs/decisions.md` row 61).
 
 ## Delegation mechanics
 
