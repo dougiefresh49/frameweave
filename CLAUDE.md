@@ -6,7 +6,7 @@
      rules/model-roster.md loads in every session through ~/.claude/rules,
      and this file holds only this repo's overrides. Run the sync-corefiles
      skill to re-apply the shared sections.
-     Synced from fleet corefiles @ 8fc2231, 2026-12-01 -->
+     Synced from fleet corefiles @ 32a11a6, 2026-12-03 -->
 
 @AGENTS.md
 
@@ -49,8 +49,8 @@ behind it is fleet `docs/decisions.md` row 9.
 - Delegate prompt shape (the field-test exemplar `delegate-spec-task-67.md`,
   zero merge conflicts across 36 PRs): read AGENTS.md → issue #N is the spec → existing
   machinery to reuse → decisions already made → **Files you own / Do NOT
-  touch** → gates → commit-but-don't-push. Ownership is decided at spec
-  time, not merge time.
+  touch** (mechanical lanes only; any other builder gets the issues in
+  progress beside it and nothing off limits) → gates → commit-but-don't-push.
 - Check CLI availability before delegating (`command -v agent`,
   `command -v codex`); fall back to a Claude subagent if missing, with
   the same worktree isolation when it writes code.
