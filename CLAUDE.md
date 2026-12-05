@@ -6,7 +6,7 @@
      rules/model-roster.md loads in every session through ~/.claude/rules,
      and this file holds only this repo's overrides. Run the sync-corefiles
      skill to re-apply the shared sections.
-     Synced from fleet corefiles @ 32a11a6, 2026-12-03 -->
+     Synced from fleet corefiles @ 31dce2c, 2026-12-04 -->
 
 @AGENTS.md
 
@@ -30,10 +30,15 @@ because every background-task notification re-reads the whole
 conversation. This section is spend policy (config); the measurement
 behind it is fleet `docs/decisions.md` row 9.
 
-- During big multi-stage rounds, the main session writes specs, reviews
-  targeted diffs, and merges; builds beyond small surgical edits go to
-  delegates picked from the default roster. Ordinary small tasks: author
-  freely.
+- During big multi-stage rounds, builds beyond small surgical edits go
+  to delegates picked from the default roster. Ordinary small tasks:
+  author freely.
+- A main session running a round by hand writes the specs, reviews
+  targeted diffs, and merges. Under the `autopilot` skill, the autopilot
+  launches a lead per issue and never builds, reviews or merges; each
+  lead takes that work for its own issue and PR, up to the finish its
+  launch message names. The autopilot's side lives in the `autopilot`
+  skill, a lead's in its launch message and `delegate-issue`.
 - In any session, a read that would pull 2,000-line files into the main
   context goes to a delegate that returns the 20 lines that matter.
 - Batch verification into ONE delegated round with the complete
