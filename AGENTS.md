@@ -14,7 +14,7 @@
      citation AND a BAD/GOOD pair from a real moment; repo conventions and
      config are welcome, but label them as such. No speculative rules
      dressed as earned ones.
-     Synced from fleet corefiles @ 31dce2c, 2026-12-04 -->
+     Synced from fleet corefiles @ 439fa15, 2026-12-06 -->
 
 # frameweave
 
@@ -58,7 +58,7 @@ just a giant dump" (the `html-status` skill covers that specific case;
 this section is the general one).
 
 - The page is the whole deliverable: one self-contained HTML file under
-  512 KB, written like a spec (headings, tables, anchors) under the
+  4 MiB (the postplan server's limit), written like a spec (headings, tables, anchors) under the
   postplan skill's document rules. Keep one file path across iterations
   so the URL stays stable. The chat reply is a few lines: the verdict,
   the link, and anything that needs my eyes.
@@ -97,8 +97,9 @@ Half the point of this list is that your reports read the way I think.
 - **babysit**: watch a PR until it's green: checks, review findings
   answered or fixed, nothing left red. Quiet when nothing is new.
 - **evidence**: an artifact that would look different if the claim were
-  false: a failing-then-passing test, a log line, a screenshot, a curl
-  response. Your own description of your work is not evidence.
+  false: a failing-then-passing test (throwaway by default; `file-pr`
+  says when one stays), a log line, a screenshot, a curl response. Your
+  own description of your work is not evidence.
   Confidence ladder (`blast-radius` skill): said so, pointed at the line,
   walked the failure, ran it, reproduced in the app. Below step 4 is
   reported as unproven, never verified.
