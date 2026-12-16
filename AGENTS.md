@@ -14,7 +14,7 @@
      citation AND a BAD/GOOD pair from a real moment; repo conventions and
      config are welcome, but label them as such. No speculative rules
      dressed as earned ones.
-     Synced from fleet corefiles @ 439fa15, 2026-12-06 -->
+     Synced from fleet corefiles @ 69bc984, 2026-12-15 -->
 
 # frameweave
 
