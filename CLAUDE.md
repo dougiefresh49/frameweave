@@ -6,7 +6,7 @@
      rules/model-roster.md loads in every session through ~/.claude/rules,
      and this file holds only this repo's overrides. Run the sync-corefiles
      skill to re-apply the shared sections.
-     Synced from fleet corefiles @ 439fa15, 2026-12-06 -->
+     Synced from fleet corefiles @ 69bc984, 2026-12-15 -->
 
 @AGENTS.md
 
@@ -57,14 +57,14 @@ behind it is fleet `docs/decisions.md` row 9.
   touch** (mechanical lanes only; any other builder gets the issues in
   progress beside it and nothing off limits) → what it needs to verify its own work (config: Theo, https://youtu.be/DkNUoPbqdQ4 06:04-07:03) → gates → commit-but-don't-push.
 - Check CLI availability before delegating (`command -v agent`,
-  `command -v codex`); fall back to a Claude subagent if missing, with
+  `command -v codex`, `command -v agy`); fall back to a Claude subagent if missing, with
   the same worktree isolation when it writes code.
 - opus-5.5: the Agent tool with `model: 'opus'` and
   `isolation: 'worktree'`.
-- composer/grok: `agent --worktree -p --force "prompt"`; non-`-fast`
-  variants only. codex: `codex exec` / `codex review`. The local codex
-  config pins the default model (tier slugs drift; check it), pass
-  `-c model_reasoning_effort="high"` for deep work; background long runs.
+- composer/grok: launch through the `cursor-agent` skill, which owns
+  the command line; never a bare `agent`. codex: the `codex-review`
+  skill for review, `codex-computer-use` for computer use. The skills
+  are the one home for CLI flags, so a CLI change touches only them.
 - **Two-deadline rule on any external wait** (field-test E3): arm an ack
   timeout and a completion timeout the moment the wait starts; silence is
   not success. Numbers, fallback, and BAD/GOOD live in the `babysit-pr`
@@ -78,7 +78,7 @@ behind it is fleet `docs/decisions.md` row 9.
   against tight specs; verifiers under-verify unless forced to produce
   artifacts. Keep the verifier separate from the builder for anything
   user-visible.
-- Recon goes to the `scout` agent, one independent review goes to the `reviewer` agent (both fleet `agents/`, installed machine-level), and a multi-model panel goes to the `interrogate` skill.
+- A fact outside the working tree (docs, a vendor API, pricing) goes to the `scout` agent, which has no shell or grep. Recon inside a codebase or corpus goes to an opus-5.5 subagent when the read is big enough to keep out of your context. One independent review goes to the `reviewer` agent (scout and reviewer both live in fleet `agents/`, installed machine-level), and a multi-model panel goes to the `interrogate` skill.
 
 ## Repo-specific orchestration
 
