@@ -13,7 +13,7 @@ Player clients are tried in this order (voice-lab verified 2026-08-17):
 3. `web`
 
 `CLIENT_CHAIN = ("android", "mweb", "web")`. The default yt-dlp `android_vr`
-client hands out CDN URLs that 403; pin yt-dlp at or above 2026.08.19 (locked in
+client hands out CDN URLs that 403; pin yt-dlp at or above 2026.12.12 (locked in
 `uv.lock`) and keep this order. Only HTTP 403 and "requested format not
 available" advance to the next client. Permanent errors (private, removed,
 age-gated, members-only, copyright) stop the chain.

@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("frameweave.sources.youtube")
 
-YTDLP_PIN = "2026.8.19"
+YTDLP_PIN = "2026.12.12"
 CLIENT_CHAIN = ("android", "mweb", "web")
 FORMAT_LADDER = "bv*[height<=720]+ba/b[height<=720]/b"
 FORMAT_PROGRESSIVE = "b"
