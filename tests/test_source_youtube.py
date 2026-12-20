@@ -170,7 +170,7 @@ def test_no_usable_formats_advances_without_retrying(tmp_path: Path, stderr: str
     """Issue #67: yt-dlp's real wording must move to the next client."""
     fake = FakeYtDlp(mode="no_formats", media_path=_tiny_mp4(tmp_path), advance_stderr=stderr)
     dest = tmp_path / "dest"
-    YouTubeSource(runner=fake, attempts=0).fetch_media(_resolved(), dest)  # type: ignore[arg-type]
+    YouTubeSource(runner=fake, attempts=3).fetch_media(_resolved(), dest)  # type: ignore[arg-type]
     assert len(fake.calls) == 3  # default is in the chain twice
     assert json.loads((dest / "media.json").read_text())["client"] == "android"
 

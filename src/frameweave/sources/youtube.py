@@ -1,4 +1,4 @@
-"""YouTube resolve and media fetch with the default → android → mweb → web client chain.
+"""YouTube resolve and media fetch with the default (twice) → android → mweb → web client chain.
 
 ``fetch_captions`` returns ``None`` here; issue #8 owns caption downloading.
 """
@@ -95,7 +95,7 @@ _PERMANENT_ERROR_MARKERS = (
 
 # yt-dlp's wording when this client can't serve the video but another might.
 _CLIENT_ADVANCE_MARKERS = (
-    "403",
+    "http error 403",
     "requested format is not available",
     "no video formats found",
 )
@@ -176,7 +176,9 @@ def _version_tuple(version: str) -> tuple[int, ...]:
 
 def _is_client_advance(message: str) -> bool:
     lower = message.lower()
-    return any(marker in lower for marker in _CLIENT_ADVANCE_MARKERS)
+    return not _is_permanent_error(message) and any(
+        marker in lower for marker in _CLIENT_ADVANCE_MARKERS
+    )
 
 
 def _is_permanent_error(message: str) -> bool:
@@ -620,7 +622,8 @@ class YouTubeSource:
         _cleanup_partials(dest_dir)
         if proc.returncode != 0:
             err = (proc.stderr or proc.stdout or "").strip() or "yt-dlp failed"
-            if _is_client_advance(err):
+            # X has no client chain, so its errors go to the normal retry.
+            if client is not None and _is_client_advance(err):
                 return _AdvanceResult(err)
             raise YtDlpError(err, returncode=proc.returncode)
         media = self._find_media_file(dest_dir)

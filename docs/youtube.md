@@ -52,7 +52,7 @@ A wave is every client in the chain failing the ladder with 403 (or format
 unavailable) before either a later client succeeds or the last client's
 degraded progressive attempt also fails.
 
-In practice you see yt-dlp invoked once per client with
+In practice you see yt-dlp invoked once per chain entry with
 `--extractor-args youtube:player_client=<name>`, stderr containing
 `HTTP Error 403` (or format-unavailable), then the next client. On success the
 logger emits `youtube fetch used player_client=<name> path=...`. On total
