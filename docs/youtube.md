@@ -19,10 +19,14 @@ goes first because on 2026-12-16 it was the only one of the four that offered
 `uv.lock`); older versions get a 403 from it. When downloads start failing
 again, try a newer yt-dlp first.
 
-The default is tried twice because its links sometimes 403 and each try gets new
-ones. We lock plain `yt-dlp`, without the `yt-dlp-ejs` solver, so it can't use
-YouTube's TV client and falls back to visionOS links. On 2026-12-19 those got a
-403 on 6 of 18 tries at `HdW0sDERA9I`. With the solver, 0 of 11 did.
+We lock `yt-dlp[default]` (#69), which includes the `yt-dlp-ejs` solver. The
+solver runs on deno 2.3.0 or newer, and `doctor` checks for it. Without the
+solver or deno, yt-dlp can't use YouTube's TV client and falls back to visionOS
+links, which sometimes 403. On 2026-12-19, downloads of `HdW0sDERA9I` got a 403
+on 6 of 18 tries without the solver and 0 of 11 with it.
+
+The default is tried twice because a 403 can still happen and each try gets new
+links.
 
 Only HTTP 403, "Requested format is not available" and "No video formats found"
 advance to the next client. Permanent errors (private, removed, age-gated,

@@ -5,7 +5,7 @@ metadata:
   harness: claude
   platform: darwin
   scope: universal
-  requires: frameweave CLI (uv tool install), ffmpeg
+  requires: frameweave CLI (uv tool install), ffmpeg, deno
 ---
 
 # frameweave
