@@ -153,10 +153,26 @@ def test_fetch_chain_403_then_web_success(tmp_path: Path, caplog: pytest.LogCapt
         for call in fake.calls
         if "-J" not in call
     ]
-    assert clients == ["android", "mweb", "web"]
+    assert clients == ["default", "default", "android", "mweb", "web"]
     assert any("player_client=web" in r.message for r in caplog.records)
     download_calls = [c for c in fake.calls if "-J" not in c]
     assert download_calls and "--print-json" in download_calls[-1]
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "ERROR: [youtube] x: Requested format is not available. Use --list-formats",
+        "ERROR: [youtube] x: No video formats found!; please report this issue",
+    ],
+)
+def test_no_usable_formats_advances_without_retrying(tmp_path: Path, stderr: str) -> None:
+    """Issue #67: yt-dlp's real wording must move to the next client."""
+    fake = FakeYtDlp(mode="no_formats", media_path=_tiny_mp4(tmp_path), advance_stderr=stderr)
+    dest = tmp_path / "dest"
+    YouTubeSource(runner=fake, attempts=0).fetch_media(_resolved(), dest)  # type: ignore[arg-type]
+    assert len(fake.calls) == 3  # default is in the chain twice
+    assert json.loads((dest / "media.json").read_text())["client"] == "android"
 
 
 def test_part_cleanup(tmp_path: Path) -> None:
@@ -342,14 +358,14 @@ def test_classify_private_video_is_fail() -> None:
 
 
 def test_private_video_does_not_advance_clients(tmp_path: Path) -> None:
-    """Finding 5: only 403 / format-unavailable advances the chain."""
+    """Finding 5: only 403 / no usable formats advances the chain."""
     fake = FakeYtDlp(mode="private_video")
     src = YouTubeSource(runner=fake, attempts=0)
     with pytest.raises(RequestFailed):
         src.fetch_media(_resolved(), tmp_path / "dest")  # type: ignore[arg-type]
     download_calls = [c for c in fake.calls if "-J" not in c]
     assert len(download_calls) == 1
-    assert "youtube:player_client=android" in " ".join(download_calls[0])
+    assert "youtube:player_client=default" in " ".join(download_calls[0])
 
 
 def test_cli_flags_youtube_client() -> None:

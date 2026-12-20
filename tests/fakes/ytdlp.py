@@ -38,7 +38,8 @@ class FakeYtDlp:
     """Callable runner that records argv and follows a small script.
 
     ``mode`` values:
-    - ``chain_403``: 403 for android and mweb, success on web (writes ``media_path``)
+    - ``chain_403``: 403 for every client before web, success on web (writes ``media_path``)
+    - ``no_formats``: ``advance_stderr`` for default, success on the next client
     - ``leave_part``: writes a ``.part`` then succeeds (so cleanup can be asserted)
     - ``html_body``: writes an HTML file as ``media.mp4``
     - ``resolve_only``: resolve from ``resolve_json``; downloads fail
@@ -51,11 +52,13 @@ class FakeYtDlp:
         mode: str = "chain_403",
         resolve_json: dict | Path | None = None,
         media_path: Path | None = None,
+        advance_stderr: str = "",
     ) -> None:
         self.mode = mode
         self.calls: list[list[str]] = []
         self.resolve_json = resolve_json
         self.media_path = media_path
+        self.advance_stderr = advance_stderr
 
     def __call__(self, args: list[str]) -> subprocess.CompletedProcess[str]:
         self.calls.append(list(args))
@@ -87,7 +90,7 @@ class FakeYtDlp:
         dest.parent.mkdir(parents=True, exist_ok=True)
 
         if self.mode == "chain_403":
-            if client in {"android", "mweb"}:
+            if client != "web":
                 return subprocess.CompletedProcess(
                     args=args,
                     returncode=1,
@@ -96,10 +99,17 @@ class FakeYtDlp:
                 )
             return self._write_success(dest, client)
 
+        if self.mode == "no_formats":
+            if client == "default":
+                return subprocess.CompletedProcess(
+                    args=args, returncode=1, stdout="", stderr=self.advance_stderr
+                )
+            return self._write_success(dest, client)
+
         if self.mode == "leave_part":
             part = dest.with_suffix(dest.suffix + ".part")
             part.write_bytes(b"partial")
-            if client in {"android", "mweb"}:
+            if client != "web":
                 return subprocess.CompletedProcess(
                     args=args,
                     returncode=1,
