@@ -11,7 +11,7 @@ Planning is done; the build is starting. `docs/PLAN.md` is the plan and backlog,
 ## Install (once M0 lands)
 
 ```
-brew install uv ffmpeg
+brew install uv ffmpeg deno
 uv tool install --from . frameweave
 cp .env.example .env   # set FRAMEWEAVE_OUT
 frameweave doctor

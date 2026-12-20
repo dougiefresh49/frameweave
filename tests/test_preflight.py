@@ -60,6 +60,7 @@ def happy_which():
         {
             "ffmpeg": "/bin/ffmpeg",
             "ffprobe": "/bin/ffprobe",
+            "deno": "/bin/deno",
             "claude": "/bin/claude",
             "codex": "/bin/codex",
         }
@@ -72,6 +73,7 @@ def happy_run():
         {
             "ffmpeg": "ffmpeg version 8.0 Copyright (c) 2000-2025\n",
             "ffprobe": "ffprobe version 8.0 Copyright (c) 2000-2025\n",
+            "deno": "deno 2.9.4 (stable, release, aarch64-apple-darwin)\n",
             "claude": "claude 1.0.0\n",
         }
     )
@@ -268,7 +270,7 @@ def test_exit_code_matches_summary_not_print_text(happy_which, happy_run, tmp_pa
     code = preflight.run_doctor(
         cfg,
         env={},
-        which=which_map({"ffmpeg": None, "ffprobe": "/bin/ffprobe"}),
+        which=which_map({"ffmpeg": None, "ffprobe": "/bin/ffprobe", "deno": "/bin/deno"}),
         run=happy_run,
         out=buf,
         modules=DOCTOR_MODULES,
@@ -418,8 +420,8 @@ def test_collect_isolates_which_and_run(happy_which, happy_run, tmp_path: Path) 
         modules=DOCTOR_MODULES,
     )
 
-    assert set(which_names) == {"ffmpeg", "ffprobe"}
-    assert set(run_bins) == {"ffmpeg", "ffprobe"}
+    assert set(which_names) == {"ffmpeg", "ffprobe", "deno"}
+    assert set(run_bins) == {"ffmpeg", "ffprobe", "deno"}
 
 
 def test_claude_and_codex_lane_gates(happy_which, happy_run, tmp_path: Path) -> None:
@@ -461,6 +463,20 @@ def test_yt_dlp_pin_from_fabricated_lock(tmp_path: Path) -> None:
     assert preflight._yt_dlp_pin(lock) == "2025.1.2"
     row = preflight._yt_dlp_check(lock_path=lock)
     assert "lock pin 2025.1.2" in row.detail
+
+
+@pytest.mark.parametrize(
+    ("path", "output", "ok", "remedy"),
+    [
+        ("/bin/deno", "deno 2.3.0 (stable)\n", True, "brew install deno"),
+        ("/bin/deno", "deno 2.2.9 (stable)\n", False, "brew upgrade deno"),
+        ("/bin/deno", "", False, "brew install deno"),
+        (None, "", False, "brew install deno"),
+    ],
+)
+def test_deno_check(path: str | None, output: str, ok: bool, remedy: str) -> None:
+    row = preflight._deno_check(which_map({"deno": path}), run_versions({"deno": output}))
+    assert (row.ok, row.remedy, row.required) == (ok, remedy, True)
 
 
 def test_yt_dlp_pin_unavailable_when_lock_missing(tmp_path: Path) -> None:

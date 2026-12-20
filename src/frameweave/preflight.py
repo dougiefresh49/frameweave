@@ -42,6 +42,8 @@ _YT_DLP_BLOCK = re.compile(
     r'\[\[package\]\]\s+name\s*=\s*"yt-dlp"\s+version\s*=\s*"([^"]+)"',
     re.MULTILINE,
 )
+# The oldest deno that yt-dlp's JS challenge solver accepts.
+_DENO_MIN = "2.3.0"
 _GB = 1024**3
 
 WhichFn = Callable[[str], str | None]
@@ -198,6 +200,7 @@ def _builtin_checks(
         _binary_version_check("ffmpeg", which, run),
         _binary_version_check("ffprobe", which, run),
         _yt_dlp_check(),
+        _deno_check(which, run),
         _python_check(),
         _disk_check(config),
         _env_key_check(
@@ -286,6 +289,30 @@ def _yt_dlp_check(*, lock_path: Path = _LOCK_PATH) -> Check:
             "uv sync",
         )
     return Check("yt-dlp", True, f"{installed} (lock pin {pin})", "uv sync")
+
+
+def _deno_check(which: WhichFn, run: RunFn) -> Check:
+    path = which("deno")
+    if not path:
+        detail = "not found on PATH (yt-dlp needs it for YouTube)"
+        return Check("deno", False, detail, "brew install deno")
+    try:
+        completed = run(
+            [path, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return Check("deno", False, str(exc), "brew install deno")
+    match = re.match(r"deno (\S+)", completed.stdout or "")
+    if completed.returncode != 0 or not match:
+        return Check("deno", False, "deno --version failed", "brew install deno")
+    version = match.group(1)
+    if _version_tuple(version) < _version_tuple(_DENO_MIN):
+        return Check("deno", False, f"{version} (need >={_DENO_MIN})", "brew upgrade deno")
+    return Check("deno", True, version, "brew install deno")
 
 
 def _yt_dlp_pin(lock_path: Path) -> str:
