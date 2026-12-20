@@ -1,4 +1,4 @@
-"""YouTube resolve and media fetch with the android → mweb → web client chain.
+"""YouTube resolve and media fetch with the default (twice) → android → mweb → web client chain.
 
 ``fetch_captions`` returns ``None`` here; issue #8 owns caption downloading.
 """
@@ -34,7 +34,9 @@ if TYPE_CHECKING:
 log = logging.getLogger("frameweave.sources.youtube")
 
 YTDLP_PIN = "2026.12.12"
-CLIENT_CHAIN = ("android", "mweb", "web")
+# "default" is yt-dlp's own choice of clients, which tracks YouTube's changes.
+# It is listed twice because its 403s come and go, and a new try gets new URLs.
+CLIENT_CHAIN = ("default", "default", "android", "mweb", "web")
 FORMAT_LADDER = "bv*[height<=720]+ba/b[height<=720]/b"
 FORMAT_PROGRESSIVE = "b"
 _CLAIM_PID_RETRIES = 10
@@ -91,6 +93,13 @@ _PERMANENT_ERROR_MARKERS = (
     "twitter api says",
 )
 
+# yt-dlp's wording when this client can't serve the video but another might.
+_CLIENT_ADVANCE_MARKERS = (
+    "http error 403",
+    "requested format is not available",
+    "no video formats found",
+)
+
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 _YOUTUBE_HOSTS = {
@@ -133,7 +142,7 @@ class YtDlpError(Exception):
 
 
 class ClientAdvance(Exception):
-    """403 or format-unavailable — try the next player client."""
+    """403 or no usable formats — try the next player client."""
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
@@ -167,7 +176,9 @@ def _version_tuple(version: str) -> tuple[int, ...]:
 
 def _is_client_advance(message: str) -> bool:
     lower = message.lower()
-    return "403" in lower or "requested format not available" in lower
+    return not _is_permanent_error(message) and any(
+        marker in lower for marker in _CLIENT_ADVANCE_MARKERS
+    )
 
 
 def _is_permanent_error(message: str) -> bool:
@@ -505,7 +516,7 @@ class YouTubeSource:
                         break
                 continue
             # Permanent, retry-exhausted, and other non-advance errors stop the chain.
-            # Only 403 / format-unavailable (ClientAdvance) move to the next client.
+            # Only 403 / no usable formats (ClientAdvance) move to the next client.
 
         if last_error is not None:
             raise last_error
@@ -611,7 +622,8 @@ class YouTubeSource:
         _cleanup_partials(dest_dir)
         if proc.returncode != 0:
             err = (proc.stderr or proc.stdout or "").strip() or "yt-dlp failed"
-            if _is_client_advance(err):
+            # X has no client chain, so its errors go to the normal retry.
+            if client is not None and _is_client_advance(err):
                 return _AdvanceResult(err)
             raise YtDlpError(err, returncode=proc.returncode)
         media = self._find_media_file(dest_dir)
