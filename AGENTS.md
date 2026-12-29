@@ -14,7 +14,7 @@
      citation AND a BAD/GOOD pair from a real moment; repo conventions and
      config are welcome, but label them as such. No speculative rules
      dressed as earned ones.
-     Synced from fleet corefiles @ 69bc984, 2026-12-15 -->
+     Synced from fleet corefiles @ db3c9b0, 2026-12-28 -->
 
 # frameweave
 
@@ -372,7 +372,10 @@ checked, nobody asked). Mutating anything shared or live that exists
 outside this repo needs my sign-off first. That covers hosting and deploy
 settings, DNS, auth config, billing, data in shared stores, and git in
 any other checkout (write the file, report the diff; the commit there is
-mine). Sign-off
+mine). One git command there needs no sign-off: `git pull --ff-only` on
+the default branch of a checkout with no uncommitted changes to tracked
+files, because it can't lose or merge anything (fleet
+`docs/decisions.md` row 102). If it refuses, stop and ask. Sign-off
 means an explicit yes from me in this conversation, linked in the task,
 or listed under standing sign-offs below, naming the mutation. No sign-off = read-only investigation plus options
 in your report. Your own scratch space (temp dirs, your worktree) is not
